@@ -767,6 +767,8 @@ def get_retarget_pose(tpl_pose_meta0, refer_pose_meta, tpl_pose_metas, tql_edit_
                 value = value.tolist()
         tpl_pose_meta0[key] = value
 
+    # Keep the caller's reference arrays available for reuse.
+    refer_pose_meta = refer_pose_meta.copy()
     for key, value in refer_pose_meta.items():
         if type(value) is np.ndarray:
             if key in ['keypoints_left_hand', 'keypoints_right_hand']:
@@ -796,6 +798,7 @@ def get_retarget_pose(tpl_pose_meta0, refer_pose_meta, tpl_pose_metas, tql_edit_
             tql_edit_pose_meta0[key] = value
     
     if refer_edit_pose_meta is not None:
+        refer_edit_pose_meta = refer_edit_pose_meta.copy()
         for key, value in refer_edit_pose_meta.items():
             if type(value) is np.ndarray:
                 if key in ['keypoints_left_hand', 'keypoints_right_hand']:
