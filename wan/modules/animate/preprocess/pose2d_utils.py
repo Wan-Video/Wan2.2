@@ -1110,6 +1110,7 @@ def split_kp2ds_for_aa(kp2ds, ret_face=False):
 
 def load_pose_metas_from_kp2ds_seq_list(kp2ds_seq, width, height):
     metas = []
+    last_kp2ds_body = None
     for kps in kp2ds_seq:
         if len(kps) != 1:
             return None
@@ -1119,8 +1120,10 @@ def load_pose_metas_from_kp2ds_seq_list(kp2ds_seq, width, height):
         kp2ds_body, kp2ds_lhand, kp2ds_rhand, kp2ds_face = split_kp2ds_for_aa(kps, ret_face=True)
 
         if kp2ds_body[:, :2].min(axis=1).max() < 0:
-            kp2ds_body = last_kp2ds_body
-        last_kp2ds_body = kp2ds_body
+            if last_kp2ds_body is not None:
+                kp2ds_body = last_kp2ds_body.copy()
+        else:
+            last_kp2ds_body = kp2ds_body
 
         meta = {
             "width": width,
@@ -1136,6 +1139,7 @@ def load_pose_metas_from_kp2ds_seq_list(kp2ds_seq, width, height):
 
 def load_pose_metas_from_kp2ds_seq(kp2ds_seq, width, height):
     metas = []
+    last_kp2ds_body = None
     for kps in kp2ds_seq:
         kps = kps.copy()
         kps[:, 0] /= width
@@ -1144,8 +1148,10 @@ def load_pose_metas_from_kp2ds_seq(kp2ds_seq, width, height):
 
         # 排除全部小于0的情况
         if kp2ds_body[:, :2].min(axis=1).max() < 0:
-            kp2ds_body = last_kp2ds_body
-        last_kp2ds_body = kp2ds_body
+            if last_kp2ds_body is not None:
+                kp2ds_body = last_kp2ds_body.copy()
+        else:
+            last_kp2ds_body = kp2ds_body
 
         meta = {
             "width": width,
