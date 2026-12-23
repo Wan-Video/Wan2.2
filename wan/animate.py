@@ -489,6 +489,7 @@ class WanAnimate:
                         use_dynamic_shifting=False)
                     sample_scheduler.set_timesteps(
                         sampling_steps, device=self.device, shift=shift)
+                    sample_scheduler.set_begin_index(0)
                     timesteps = sample_scheduler.timesteps
                 elif sample_solver == 'dpm++':
                     sample_scheduler = FlowDPMSolverMultistepScheduler(
