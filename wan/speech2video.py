@@ -316,20 +316,18 @@ class WanS2V:
         original_fps = vr.get_avg_fps()
         total_frames = len(vr)
 
-        interval = max(1, round(original_fps / target_fps))
-
-        required_span = (n_frames - 1) * interval
-
-        start_frame = max(0, total_frames - required_span -
-                          1) if not reverse else 0
+        # Pick the source frame at each target timestamp. Rounding the
+        # interval once would sample 24 fps input at 12 fps instead of 16.
+        interval = original_fps / target_fps if original_fps > 0 else 1
+        span = math.floor((n_frames - 1) * interval)
+        start_frame = 0 if reverse else max(0, total_frames - span - 1)
 
         sampled_indices = []
         for i in range(n_frames):
-            indice = start_frame + i * interval
-            if indice >= total_frames:
+            index = start_frame + math.floor(i * interval)
+            if index >= total_frames:
                 break
-            else:
-                sampled_indices.append(indice)
+            sampled_indices.append(index)
 
         return vr.get_batch(sampled_indices).asnumpy()
 
